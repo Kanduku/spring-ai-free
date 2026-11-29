@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Chat — Spring AI Demo</title>
+<style>
+:root{--bg:#0b1020;--panel:#141b2e;--user:#2563eb;--ai:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--border:#23304a}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--border);background:var(--panel);display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:700;font-size:17px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-right:8px;box-shadow:0 0 10px #22c55e}
+.badge{font-size:12px;color:#22c55e;border:1px solid var(--border);border-radius:999px;padding:5px 10px}
+#messages{flex:1;overflow-y:auto;padding:24px;max-width:860px;width:100%;margin:0 auto}
+.msg{margin-bottom:16px;display:flex}.msg.user{justify-content:flex-end}
+.bubble{max-width:78%;padding:12px 16px;border-radius:14px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.msg.user .bubble{background:var(--user);border-bottom-right-radius:4px}
+.msg.assistant .bubble{background:var(--ai);border:1px solid var(--border);border-bottom-left-radius:4px}
+.msg.assistant .bubble.error{border-color:#ef4444}
+.empty{text-align:center;color:var(--muted);margin-top:18vh}.empty h1{font-size:28px;color:var(--text);margin-bottom:8px}
+form{padding:16px 20px;border-top:1px solid var(--border);background:var(--panel)}
+.wrap{max-width:860px;margin:0 auto;display:flex;gap:10px}
+input{flex:1;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:#0f1627;color:var(--text);font-size:15px;outline:none}
+input:focus{border-color:var(--user)}
+button{padding:12px 22px;border:0;border-radius:10px;background:var(--user);color:#fff;font-weight:600;cursor:pointer;font-size:15px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.typing{color:var(--muted);font-style:italic}
+footer{text-align:center;font-size:11px;color:var(--muted);padding:6px;border-top:1px solid var(--border);background:var(--panel)}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><span class="dot"></span>AI Chat</div>
+<div class="badge" id="status">Live · free AI</div>
+</header>
+<div id="messages">
+<div class="empty" id="empty"><h1>Ask me anything</h1><p>Permanent demo hosted on GitHub Pages · powered by a free public AI API</p></div>
+</div>
+<form id="form">
+<div class="wrap">
+<input id="input" autocomplete="off" placeholder="Type your message and press Enter..." autofocus>
+<button id="send" type="submit">Send</button>
+</div>
+</form>
+<footer>Spring AI source and Docker/Blueprint config are in the repository · this page is the static demo frontend</footer>
+<script>
+const messages=document.getElementById('messages'),empty=document.getElementById('empty'),form=document.getElementById('form'),input=document.getElementById('input'),send=document.getElementById('send');
+function add(text,who,isError){empty.style.display='none';const d=document.createElement('div');d.className='msg '+who;const b=document.createElement('div');b.className='bubble'+(isError?' error':'');b.textContent=text;d.appendChild(b);messages.appendChild(d);messages.scrollTop=messages.scrollHeight}
+form.addEventListener('submit',async e=>{
+e.preventDefault();const text=input.value.trim();if(!text)return;input.value='';add(text,'user');send.disabled=true;
+const w=document.createElement('div');w.className='msg assistant typing';w.innerHTML='<div class="bubble">thinking...</div>';messages.appendChild(w);messages.scrollTop=messages.scrollHeight;
+try{
+const url='https://text.pollinations.ai/'+encodeURIComponent(text)+'?model=openai';
+const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
+let reply=await r.text();reply=reply.trim()||'(empty reply)';w.remove();add(reply,'assistant',false);
+}catch(err){w.remove();add('Request failed: '+err.message+'\n\nPlease try again shortly.','assistant',true)}
+finally{send.disabled=false;input.focus()}
+});
+</script>
+</body>
+</html>
