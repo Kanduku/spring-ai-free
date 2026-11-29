@@ -8,6 +8,15 @@ A Spring Boot 3.5 + Spring AI 1.1 chat application with a web UI and REST API.
 - `/api/status` — mode (demo/ai) and model
 - `/actuator/health` — health check
 
+## CRUD API
+- `GET /api/messages` — list all saved chats
+- `GET /api/messages/{id}` — get one
+- `POST /api/messages` with `{"message":"hi"}` — create + generate reply
+- `PUT /api/messages/{id}` with `{"message":"edit"}` — update + regenerate reply
+- `DELETE /api/messages/{id}` — delete
+
+Storage is in-memory (resets on restart). The UI at `/` provides full CRUD controls.
+
 ## Modes
 - Without `OPENAI_API_KEY`: demo mode (app works, replies generated locally).
 - With `OPENAI_API_KEY` set: real model replies via Spring AI's `ChatClient`.
