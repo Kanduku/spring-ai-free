@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: spring-ai-chat
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  ai:
+    openai:
+      # Placeholder keeps auto-configuration happy in demo mode.
+      # Set the real OPENAI_API_KEY environment variable to enable AI replies.
+      api-key: ${OPENAI_API_KEY:sk-demo-placeholder}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:gpt-4o-mini}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.springframework.ai: WARN

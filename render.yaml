@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: spring-ai-free
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Set your real key in the Render dashboard when ready:
+      # - key: OPENAI_API_KEY
+      #   sync: false
